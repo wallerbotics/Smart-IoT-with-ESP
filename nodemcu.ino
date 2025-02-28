@@ -1,36 +1,64 @@
 #include <ESP8266WiFi.h>
+#include <FirebaseESP8266.h>
 
-// Configuración de red WiFi
-const char* ssid = "TU_RED_WIFI";       // Nombre de tu red WiFi
-const char* password = "YOUR_WIFI_PASSWORD"; // Contraseña de tu red WiFi
+// 🔥 Credenciales de Firebase
+#define FIREBASE_HOST "https://sense-bell-default-rtdb.firebaseio.com/"  // URL de la base de datos
+#define FIREBASE_AUTH "YOUR_WIFI_PASSWORD"  // 🔑 Clave de autenticación de Firebase
+
+// 📡 Credenciales WiFi
+#define WIFI_SSID "TU_RED_WIFI"
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+
+// 🔥 Objetos de Firebase
+FirebaseConfig config;
+FirebaseAuth auth;
+FirebaseData firebaseData;
 
 void setup() {
   Serial.begin(115200);
-  delay(10);
 
-  Serial.println();
-  Serial.print("Conectando a ");
-  Serial.println(ssid);
+  // Conectar a WiFi
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  Serial.print("Conectando a WiFi");
 
-  WiFi.begin(ssid, password);
-
-  int intentos = 0;
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
-    intentos++;
-    if (intentos > 20) { // Si no se conecta después de 10 segundos
-      Serial.println("\nNo se pudo conectar al WiFi. Reiniciando...");
-      ESP.restart(); // Reinicia el ESP8266
-    }
   }
+  Serial.println("\n✅ Conectado a WiFi");
 
-  Serial.println("");
-  Serial.println("WiFi conectado");
-  Serial.print("Dirección IP: ");
-  Serial.println(WiFi.localIP());
+  // Configurar Firebase
+  config.host = FIREBASE_HOST;
+  config.signer.tokens.legacy_token = FIREBASE_AUTH;
+  Firebase.begin(&config, &auth);
+  Firebase.reconnectWiFi(true);
+
+  // Suscribirse a cambios en "/notifications"
+  if (Firebase.beginStream(firebaseData, "/notifications")) {
+    Serial.println("✅ Suscripción exitosa a /notifications");
+    Firebase.setStreamCallback(firebaseData, onNotification, onStreamTimeout);
+  } else {
+    Serial.println("❌ Error al suscribirse a /notifications");
+    Serial.println(firebaseData.errorReason());
+  }
 }
 
 void loop() {
-  // No es necesario hacer nada en el loop para esta prueba
+  // Mantener la conexión con Firebase activa
+}
+
+// 🔔 Esta función se ejecuta cuando hay un cambio en "/notifications"
+void onNotification(StreamData data) {
+  Serial.println("🔔 Notificación recibida:");
+  Serial.println(data.stringData());  // Imprime el mensaje en el Serial Monitor
+
+  // Aquí puedes agregar código para activar un LED, un relay o lo que necesites
+}
+
+// 🔄 En caso de que la conexión se pierda, intenta reconectarse
+void onStreamTimeout(bool timeout) {
+  if (timeout) {
+    Serial.println("⏳ Stream de Firebase perdido, reconectando...");
+    Firebase.beginStream(firebaseData, "/notifications");
+  }
 }
