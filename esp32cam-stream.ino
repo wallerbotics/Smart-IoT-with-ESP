@@ -12,7 +12,7 @@ WebServer server(80);
 
 #define FLASH_LED_PIN 4  // El LED del flash está en el GPIO 4
 
-#define API_KEY "TU_GOOGLE_API_KEY"
+#define API_KEY "YOUR_WIFI_PASSWORD" 
 #define DATABASE_URL "https://sense-bell-default-rtdb.firebaseio.com/"  
 
 // Variables para Firebase
