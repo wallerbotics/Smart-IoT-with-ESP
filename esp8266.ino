@@ -1,23 +1,20 @@
 #include <ESP8266WiFi.h>
-#include <FirebaseESP8266.h>
+#include <ArduinoJson.h>
+#include <HTTPClient.h>
 
-// 🔥 Credenciales de Firebase
-#define FIREBASE_HOST "sense-bell-default-rtdb.firebaseio.com"  // Sin https:// y sin /
-#define FIREBASE_AUTH "YOUR_WIFI_PASSWORD"  // Database Secret
-
-// 📡 Credenciales WiFi
 #define WIFI_SSID "TU_RED_WIFI"
 #define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
 
-// 🔥 Objetos de Firebase
-FirebaseConfig config;
-FirebaseAuth auth;
-FirebaseData firebaseData;
+#define FIREBASE_URL "https://sense-bell-default-rtdb.firebaseio.com/doorbell.json"
+
+#define HAPTIC_MOTOR_PIN 14  // D5 en NodeMCU
 
 void setup() {
     Serial.begin(115200);
 
-    // Conectar a WiFi
+    pinMode(HAPTIC_MOTOR_PIN, OUTPUT);
+    digitalWrite(HAPTIC_MOTOR_PIN, LOW);  
+
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
     Serial.print("Conectando a WiFi");
     while (WiFi.status() != WL_CONNECTED) {
@@ -25,41 +22,53 @@ void setup() {
         Serial.print(".");
     }
     Serial.println("\n✅ Conectado a WiFi");
-
-    // Configurar Firebase
-    config.host = FIREBASE_HOST;
-    config.signer.tokens.legacy_token = FIREBASE_AUTH;
-    Firebase.begin(&config, &auth);
-    Firebase.reconnectWiFi(true);
-
-    // Suscribirse a cambios en "/notifications"
-    if (Firebase.beginStream(firebaseData, "/notifications")) {
-        Serial.println("✅ Suscripción exitosa a /notifications");
-        Firebase.setStreamCallback(firebaseData, onNotification, onStreamTimeout);
-    } else {
-        Serial.println("❌ Error al suscribirse a /notifications");
-        Serial.println(firebaseData.errorReason());
-    }
 }
 
 void loop() {
-    // Mantener la conexión con Firebase activa
-    if (!Firebase.ready()) {
-        Serial.println("Reconectando a Firebase...");
-        Firebase.begin(&config, &auth);
+    if (WiFi.status() == WL_CONNECTED) {
+        checkDoorbellStatus();
+    } else {
+        Serial.println("❌ No hay conexión WiFi.");
     }
+    delay(1000); 
 }
 
-void onNotification(StreamData data) {
-    Serial.println("🔔 Nueva notificación recibida:");
-    Serial.println(data.jsonString());
-}
+void checkDoorbellStatus() {
+    HTTPClient http;
+    http.begin(FIREBASE_URL);
+    http.addHeader("Content-Type", "application/json");
 
-void onStreamTimeout(bool timeout) {
-    if (timeout) {
-        Serial.println("⚠️ Stream de Firebase desconectado, intentando reconectar...");
-        if (!Firebase.beginStream(firebaseData, "/notifications")) {
-            Serial.println("❌ Error al reconectar el stream");
+    int httpResponseCode = http.GET();
+    if (httpResponseCode == 200) {
+        String payload = http.getString();
+        payload.trim();
+
+        StaticJsonDocument<200> doc;
+        DeserializationError error = deserializeJson(doc, payload);
+
+        if (!error) {
+            bool doorbellPressed = doc["pressed"];
+            String timestamp = doc["timestamp"];
+            if (doorbellPressed) {
+                Serial.println("🔔 Timbre presionado!");
+                Serial.println("Fecha y hora: " + timestamp);
+
+                activateHapticMotor();
+            }
+        } else {
+            Serial.println("❌ Error al parsear JSON: " + String(error.c_str()));
         }
+    } else {
+        Serial.printf("❌ Error al obtener datos: %d\n", httpResponseCode);
     }
+
+    http.end();
+}
+
+void activateHapticMotor() {
+    Serial.println("🎚️ Activando motor háptico...");
+    digitalWrite(HAPTIC_MOTOR_PIN, HIGH);  
+    delay(500); 
+    digitalWrite(HAPTIC_MOTOR_PIN, LOW);   
+    Serial.println("🎚️ Motor háptico desactivado.");
 }
