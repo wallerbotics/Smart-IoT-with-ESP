@@ -2,10 +2,10 @@
 #include <FirebaseESP8266.h>
 
 const char* WIFI_SSID = "TU_RED_WIFI";
-const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
+const char* WIFI_PASSWORD = "TU_CONTRASENA_WIFI";
 
 #define FIREBASE_HOST "sense-bell-default-rtdb.firebaseio.com"
-#define FIREBASE_AUTH "YOUR_WIFI_PASSWORD"
+#define FIREBASE_AUTH "TU_FIREBASE_AUTH"  // no subas tu clave real al repositorio
 #define HAPTIC_MOTOR_PIN D8
 
 FirebaseData fbdo;

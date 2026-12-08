@@ -7,12 +7,12 @@
 #include <ArduinoJson.h>
 
 const char* ssid = "TU_RED_WIFI";
-const char* password = "YOUR_WIFI_PASSWORD";
+const char* password = "TU_CONTRASENA_WIFI";
 
 #define FIREBASE_HOST "sense-bell-default-rtdb.firebaseio.com"
-#define FIREBASE_AUTH "TU_GOOGLE_API_KEY"
+#define FIREBASE_AUTH "TU_FIREBASE_AUTH"  // no subas tu clave real al repositorio
 
-const String API_KEY = "TU_GOOGLE_API_KEY";
+const String API_KEY = "TU_GOOGLE_API_KEY";  // no subas tu clave real al repositorio
 const String SPEECH_API_URL = "https://speech.googleapis.com/v1/speech:recognize?key=" + API_KEY;
 
 const int sampleRate = 16000;

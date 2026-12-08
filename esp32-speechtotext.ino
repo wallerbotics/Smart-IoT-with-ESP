@@ -6,7 +6,7 @@
 #include "mbedtls/base64.h"
 
 #define WIFI_SSID "TU_RED_WIFI"
-#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#define WIFI_PASSWORD "TU_CONTRASENA_WIFI"
 #define STORAGE_BUCKET "sense-bell.appspot.com"
 #define SAMPLE_RATE 16000
 #define RECORD_TIME 10  // Segundos

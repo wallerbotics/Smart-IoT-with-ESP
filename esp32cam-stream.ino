@@ -7,8 +7,8 @@
 #include <WiFiUdp.h>
 #include <esp32cam.h>
 
-const char* ssid = "TU_RED_WIFI"; //IES 21 - Aula 5.1 5.2
-const char* password = "YOUR_WIFI_PASSWORD"; // YOUR_WIFI_PASSWORD
+const char* ssid = "TU_RED_WIFI";
+const char* password = "TU_CONTRASENA_WIFI";
 
 WebServer server(80);
 
